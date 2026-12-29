@@ -213,6 +213,13 @@ Refer to the [GoCardless Bank Account Data endpoint reference](https://developer
 
     Transaction data model. Refer to the [GoCardless endpoint reference](https://developer.gocardless.com/bank-account-data/endpoints/) for the complete schema.
 
+    Both `TransactionData` and `AccountDetails` retain extra response fields in
+    `additionalFields`. Use `toEnrichedMap()` to include them in serialized data.
+    Typed fields take precedence. `toMap()` and `toString()` keep their standard
+    field sets. Treat the enriched output as sensitive financial data.
+    This works with fields already present in the response and does not request
+    paid enrichment.
+
 7. `Balance({required AmountData balanceAmount, required String balanceType, bool? creditLimitIncluded, String? lastChangeDateTime, String? referenceDate, String? lastCommittedTransaction})`
 
     Balance Data Model for Nordigen. Contains `balanceAmount` of Transaction, its `balanceType`, whether its `creditLimitIncluded`, its `lastChangeDateTime` and `referenceDate` as `String` and the `lastCommittedTransaction`.
