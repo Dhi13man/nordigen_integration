@@ -1,5 +1,13 @@
 part of 'package:nordigen_integration/nordigen_integration.dart';
 
+Map<String, dynamic> _additionalFields(
+  Map<dynamic, dynamic> source,
+  Set<String> standardKeys,
+) => <String, dynamic>{
+  for (final dynamic key in source.keys)
+    if (key is String && !standardKeys.contains(key)) key: source[key],
+};
+
 /// Bank Account Details Model for Nordigen.
 ///
 /// The only mandatory value is [currency].
@@ -25,6 +33,7 @@ class AccountDetails {
     this.details,
     this.balances,
     this.links,
+    this.additionalFields = const <String, dynamic>{},
   });
 
   /// For easy Data Model Generation from Map fetched by querying Nordigen.
@@ -55,12 +64,25 @@ class AccountDetails {
                 .toList()
           : null,
       links: fetchedMap['_links'] as List<String>?,
+      additionalFields: _additionalFields(fetchedMap, _standardKeys),
     );
   }
 
-  /// Forms a [Map] of [String] keys and [dynamic] values from Class Data.
-  ///
-  /// Map Keys: "id", "name", "bic" and "countries"
+  /// Extra response fields, including any provider-specific enrichment.
+  final Map<String, dynamic> additionalFields;
+
+  // Derive the keys once from the serializer so typed fields take precedence.
+  static final Set<String> _standardKeys = const AccountDetails(
+    currency: '',
+  ).toMap().keys.toSet();
+
+  /// Includes [additionalFields] without overriding typed fields.
+  Map<String, dynamic> toEnrichedMap() => <String, dynamic>{
+    ...additionalFields,
+    ...toMap(),
+  };
+
+  /// Serializes only standard fields for compatibility.
   Map<String, dynamic> toMap() => <String, dynamic>{
     'resourceId': id,
     'iban': iban,
@@ -145,7 +167,7 @@ class AccountDetails {
   /// details of a transaction.
   final List<String>? links;
 
-  /// Returns the class data converted to a map as a Serialized JSON String.
+  /// Excludes provider-specific fields from implicit string conversion.
   @override
   String toString() => jsonEncode(toMap());
 }

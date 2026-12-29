@@ -37,6 +37,7 @@ class TransactionData {
     this.proprietaryBankTransactionCode,
     this.balanceAfterTransaction,
     this.links,
+    this.additionalFields = const <String, dynamic>{},
   });
 
   /// For easy Data Model Generation from Map fetched by querying Nordigen.
@@ -89,15 +90,28 @@ class TransactionData {
         ? Balance.fromMap(fetchedMap['balanceAfterTransaction'])
         : null,
     links: fetchedMap['_links'] as List<String>?,
+    additionalFields: _additionalFields(fetchedMap, _standardKeys),
   );
 
-  /// Forms a [Map] of [String] keys and [dynamic] values from Class Data.
-  ///
-  /// Map Keys: https://nordigen.com/en/docs/account-information/output/transactions/
+  /// Extra response fields, including any provider-specific enrichment.
+  final Map<String, dynamic> additionalFields;
+
+  // Derive the keys once from the serializer so typed fields take precedence.
+  static final Set<String> _standardKeys = const TransactionData(
+    transactionAmount: AmountData(amount: '', currency: ''),
+  ).toMap().keys.toSet();
+
+  /// Includes [additionalFields] without overriding typed fields.
+  Map<String, dynamic> toEnrichedMap() => <String, dynamic>{
+    ...additionalFields,
+    ...toMap(),
+  };
+
+  /// Serializes only standard fields for compatibility.
   Map<String, dynamic> toMap() => <String, dynamic>{
     'transactionId': id,
     'endToEndId': endToEndId,
-    'entryReference': debtorName,
+    'entryReference': entryReference,
     'mandateId': mandateId,
     'checkId': checkId,
     'creditorId': creditorId,
@@ -223,7 +237,7 @@ class TransactionData {
   /// details of a transaction.
   final List<String>? links;
 
-  /// Returns the class data converted to a map as a Serialized JSON String.
+  /// Excludes provider-specific fields from implicit string conversion.
   @override
   String toString() => jsonEncode(toMap());
 }

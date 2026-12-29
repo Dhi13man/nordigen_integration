@@ -1,5 +1,11 @@
 # Releases
 
+## Unreleased
+
+- Retain additional account detail and transaction response fields in
+  `additionalFields` and include them on request with `toEnrichedMap()`.
+- Serialize the transaction's own `entryReference` instead of the debtor name.
+
 ## [2.0.1] - 10th September, 2026
 
 - Ship an Agent Skill under `skills/` so `dart run skills@ get` installs
